@@ -17,6 +17,8 @@ Zpříjemnila ti aplikace sledování? Potěší mě hvězdička přes tlačítk
 
 ## Instalace na TV
 
+**Před instalací:** S běžným ovladačem Samsung se k účtu přihlásíš v Samsung Internetu. Přímo v aplikaci se výběr šipkami může zastavit na oficiální liště cookies. Přihlášením na webu se předplatná do knihovny televizní aplikace nepřenesou. Pro poslech předplaceného podcastu přidej osobní RSS odkaz od tvůrce.
+
 [Stáhni nejnovější vydání](https://github.com/rebrma/forendors-tizen/releases/latest). Vyber variantu pro počítač, ze kterého budeš aplikaci instalovat. Všech pět instalátorů obsahuje stejný podepsaný televizní balíček.
 
 | Počítač | Soubor | Návod |

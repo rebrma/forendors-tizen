@@ -17,6 +17,8 @@ Enjoy using it? Give the project a **Star** at the top of the repository.
 
 ## Install on your TV
 
+**Before installing:** If you use a standard Samsung remote, account sign-in takes place in Samsung Internet. In the app window, the direction pad can get stuck on the official cookie dialog. Signing in on the website does not import your subscriptions into the TV app. For subscriber podcasts, add the creator’s personal RSS link.
+
 [Download the latest release](https://github.com/rebrma/forendors-tizen/releases/latest). Choose the installer for the computer that will connect to your TV. All five installers contain the same signed widget.
 
 | Computer | Download | Guide |

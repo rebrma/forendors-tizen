@@ -225,18 +225,51 @@ function refreshQuality(){
   const items=qualityOptions();$('quality').textContent=tr('Kvalita','Quality');$('quality').hidden=items.length<2;
   if($('quality').hidden)$('variants').hidden=true;
 }
+let sourceGeneration=0,sourceError=null;
 function setSource(index,seconds){
-  const m=$('media'), gen=playToken, src=sources[index];sourceIndex=index;pendingStart=seconds||0;started=false;
-  if(hls){hls.destroy();hls=null;}
+  const m=$('media'), gen=++sourceGeneration, src=sources[index];
   const isHls=/mpegurl/i.test(src.type)||/\.m3u8(?:[?#]|$)/i.test(src.url);
-  const fail=()=>{if(playing && gen===playToken){$('pstatus').textContent=tr('Přehrávání selhalo. Zkus jinou variantu nebo otevři pořad na oficiálním webu.','Playback failed. Try another source or open the official website.');controlsVisible();}};
-  if(isHls && window.Hls && Hls.isSupported()){
-    const engine=hls=new Hls({enableWorker:false,maxBufferLength:22,backBufferLength:12,maxMaxBufferLength:40});
-    engine.on(Hls.Events.MANIFEST_PARSED,()=>{if(engine!==hls||gen!==playToken)return;refreshQuality();m.play().catch(fail);});
-    engine.on(Hls.Events.ERROR,(_,data)=>{if(data.fatal && engine===hls)fail();});
-    engine.loadSource(src.url);engine.attachMedia(m);
-  }else{m.src=src.url;m.load();m.play().catch(fail);}
-  refreshQuality();
+  const nativeHls=isHls && !!(m.canPlayType('application/vnd.apple.mpegurl') || m.canPlayType('application/x-mpegURL'));
+  const mseHls=isHls && window.Hls && Hls.isSupported();
+  const onSamsung=!!(window.tizen && tizen.application) || /\bTizen\b/i.test(navigator.userAgent);
+  const modes=mseHls ? (nativeHls ? (onSamsung?['native','mse']:['mse','native']) : ['mse']) : ['native'];
+  sourceIndex=index;pendingStart=seconds||0;started=false;
+  let attempt=0;
+  function open(){
+    const attemptId=++attempt;
+    const active=()=>!!playing && gen===sourceGeneration && attemptId===attempt;
+    const previous=hls;hls=null;
+    if(previous)previous.destroy();
+    function fail(){
+      if(!active())return;
+      if(attempt<modes.length){
+        if(started && Number.isFinite(m.currentTime))pendingStart=m.currentTime;
+        started=false;open();return;
+      }
+      sourceError=null;
+      $('pstatus').textContent=tr('Přehrávání selhalo. Zkus jinou variantu nebo otevři pořad na oficiálním webu.','Playback failed. Try another source or open the official website.');
+      controlsVisible();
+    }
+    function play(){
+      m.play().catch(error=>{
+        if(!active() || error.name==='AbortError')return;
+        if(error.name==='NotAllowedError'){$('pstatus').textContent=tr('Stiskni Přehrát.','Press Play to continue.');return;}
+        fail();
+      });
+    }
+    sourceError=fail;
+    if(modes[attemptId-1]==='native'){
+      // Keep the master URL intact: Forendors video variants reference a separate audio rendition.
+      m.src=src.url;m.load();play();
+    }else{
+      const engine=hls=new Hls({enableWorker:false,maxBufferLength:22,backBufferLength:12,maxMaxBufferLength:40});
+      engine.on(Hls.Events.MANIFEST_PARSED,()=>{if(active()){refreshQuality();play();}});
+      engine.on(Hls.Events.ERROR,(_,data)=>{if(data.fatal && active())fail();});
+      engine.loadSource(src.url);engine.attachMedia(m);
+    }
+    refreshQuality();
+  }
+  open();
 }
 async function startPlayer(post,seconds){
   if(playing)return;
@@ -249,7 +282,7 @@ async function startPlayer(post,seconds){
   catch(_){if(gen===playToken){$('pstatus').textContent=tr('Zdroj se nepodařilo načíst. Vrať se zpět a otevři příspěvek na webu.','Could not load this source. Go back and open the post on the website.');$('leave').focus();}}
 }
 function closePlayer(){
-  report(false);const previous=playing;playing=null;playToken++;pendingStart=0;started=false;
+  report(false);const previous=playing;playing=null;playToken++;sourceGeneration++;sourceError=null;pendingStart=0;started=false;
   const m=$('media');if(hls){hls.destroy();hls=null;}m.pause();m.removeAttribute('src');m.load();
   clearTimeout(hideTimer);$('variants').textContent='';$('variants').hidden=true;$('player').hidden=true;
   $('main').hidden=false;document.querySelector('header').hidden=false;
@@ -274,7 +307,7 @@ media.onseeked=()=>{if(!playing)return;if(!started)begin();else report(false);up
 media.onpause=()=>{report(false);controlsVisible();updateClock();};
 media.ontimeupdate=()=>{if(!playing)return;updateClock();if(!started && media.readyState>=2)begin();if(Date.now()-lastSaved>5000){report(false);lastSaved=Date.now();}};
 media.onended=()=>{report(true);started=false;controlsVisible();updateClock();};
-media.onerror=()=>{if(playing){$('pstatus').textContent=tr('Tento formát se nepodařilo přehrát.','Could not play this format.');controlsVisible();}};
+media.onerror=()=>{if(playing && media.error && sourceError)sourceError();};
 $('leave').onclick=closePlayer;
 $('toggle').onclick=()=>{if(!playing)return;if(media.paused)media.play().catch(()=>{$('pstatus').textContent=tr('Přehrávání selhalo.','Playback failed.');});else media.pause();controlsVisible();};
 $('rew').onclick=()=>seek(-10);$('ff').onclick=()=>seek(10);

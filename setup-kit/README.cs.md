@@ -6,10 +6,10 @@ Instalátor pro 64bitový Windows obsahuje podepsanou aplikaci, český a anglic
 
 ## Sestavení vydaného instalátoru
 
-Ze stránky vydání projektu stáhni ForendorsTV-1.0.0-public.wgt. V této složce spusť:
+Ze stránky vydání projektu stáhni ForendorsTV-1.0.1-public.wgt. V této složce spusť:
 
 ```powershell
-.\Build.ps1 -Profile profiles/forendors/profile.json -WidgetPath C:\Downloads\ForendorsTV-1.0.0-public.wgt -OutputDirectory C:\Builds
+.\Build.ps1 -Profile profiles/forendors/profile.json -WidgetPath C:\Downloads\ForendorsTV-1.0.1-public.wgt -OutputDirectory C:\Builds
 ```
 
 Profil vydání uvádí verzi, identifikátor aplikace, SHA-256 balíčku a otisk certifikátu autora. Sestavení automaticky otestuje výsledný program offline v obou jazycích.

@@ -6,10 +6,10 @@ The Windows installer is a self-contained win-x64 executable. It includes the si
 
 ## Build the released installer
 
-Download ForendorsTV-1.0.0-public.wgt from this project’s release. From this directory run:
+Download ForendorsTV-1.0.1-public.wgt from this project’s release. From this directory run:
 
 ```powershell
-.\Build.ps1 -Profile profiles/forendors/profile.json -WidgetPath C:\Downloads\ForendorsTV-1.0.0-public.wgt -OutputDirectory C:\Builds
+.\Build.ps1 -Profile profiles/forendors/profile.json -WidgetPath C:\Downloads\ForendorsTV-1.0.1-public.wgt -OutputDirectory C:\Builds
 ```
 
 The public profile pins the version, app ID, widget digest and author certificate. The build runs the installed executable’s offline self-test in English and Czech.

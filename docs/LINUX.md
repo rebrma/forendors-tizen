@@ -4,7 +4,7 @@ This terminal installer transfers the included signed app to a Samsung TV runnin
 
 ## Choose a download
 
-Run `uname -m` in a terminal. In the GitHub release assets, download **ForendorsTV-1.0.0-linux-x64.tar.gz** for `x86_64` (Intel or AMD), or **ForendorsTV-1.0.0-linux-arm64.tar.gz** for `aarch64` / `arm64`.
+Run `uname -m` in a terminal. In the [GitHub release assets](https://github.com/rebrma/forendors-tizen/releases/tag/v1.0.1), download **ForendorsTV-1.0.1-linux-x64.tar.gz** for `x86_64` (Intel or AMD), or **ForendorsTV-1.0.1-linux-arm64.tar.gz** for `aarch64` / `arm64`.
 
 ## Prepare the TV
 
@@ -18,8 +18,8 @@ Open a terminal in the folder containing the downloaded archive. Run the followi
 
 ```sh
 case "$(uname -m)" in
-  x86_64) archive=ForendorsTV-1.0.0-linux-x64 ;;
-  aarch64|arm64) archive=ForendorsTV-1.0.0-linux-arm64 ;;
+  x86_64) archive=ForendorsTV-1.0.1-linux-x64 ;;
+  aarch64|arm64) archive=ForendorsTV-1.0.1-linux-arm64 ;;
 esac
 tar -xzf "$archive.tar.gz" && cd "$archive" && ./forendors-tv --lang en
 ```

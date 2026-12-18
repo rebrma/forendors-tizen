@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="Brand/Build.props" Condition="Exists('Brand/Build.props')" />
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <RuntimeFrameworkVersion>10.0.15</RuntimeFrameworkVersion>
+    <AppHostPackVersion>10.0.15</AppHostPackVersion>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+    <IncludeSymbolsInSingleFile>false</IncludeSymbolsInSingleFile>
+    <Deterministic>true</Deterministic>
+    <PathMap>$(MSBuildProjectDirectory)=/src/installer,$(BaseIntermediateOutputPath)=/build</PathMap>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationIcon>Brand/app.ico</ApplicationIcon>
+    <AssemblyName>TizenSetup</AssemblyName>
+    <RootNamespace>TizenSetupKit</RootNamespace>
+    <GenerateAssemblyProductAttribute>false</GenerateAssemblyProductAttribute>
+    <Description>Samsung TV application installer</Description>
+    <Version>$(SetupVersion)</Version>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="TizenSdb.Core" Version="[1.1.3]" />
+    <PackageReference Include="System.Security.Cryptography.Xml" Version="[10.0.15]" />
+    <EmbeddedResource Include="Brand/package.wgt" LogicalName="package.wgt" />
+    <EmbeddedResource Include="Brand/logo.png" LogicalName="logo.png" />
+    <EmbeddedResource Include="Brand/app.json" LogicalName="app.json" />
+    <EmbeddedResource Include="Brand/install.png" LogicalName="install.png" Condition="Exists('Brand/install.png')" />
+    <EmbeddedResource Include="Brand/completion.png" LogicalName="completion.png" Condition="Exists('Brand/completion.png')" />
+    <EmbeddedResource Include="Brand/install.en.png" LogicalName="install.en.png" WithCulture="false" Condition="Exists('Brand/install.en.png')" />
+    <EmbeddedResource Include="Brand/completion.en.png" LogicalName="completion.en.png" WithCulture="false" Condition="Exists('Brand/completion.en.png')" />
+    <EmbeddedResource Include="docs/GUIDE-SOURCES.cs.md" LogicalName="guide.sources.cs.md" WithCulture="false" />
+    <EmbeddedResource Include="THIRD-PARTY.txt" LogicalName="third-party.txt" />
+    <EmbeddedResource Include="Assets\guide\*.png" LogicalName="guide.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="docs\GUIDE-SOURCES.md" LogicalName="guide.sources.md" />
+    <EmbeddedResource Include="$(NuGetPackageRoot)/microsoft.netcore.app.runtime.win-x64/$(RuntimeFrameworkVersion)\THIRD-PARTY-NOTICES.TXT" LogicalName="dotnet-notices.txt" />
+    <EmbeddedResource Include="$(NuGetPackageRoot)/microsoft.netcore.app.runtime.win-x64/$(RuntimeFrameworkVersion)\LICENSE.TXT" LogicalName="dotnet-license.txt" />
+    <EmbeddedResource Include="$(NuGetPackageRoot)/microsoft.windowsdesktop.app.runtime.win-x64/$(RuntimeFrameworkVersion)\LICENSE" LogicalName="desktop-runtime-license.txt" />
+    <EmbeddedResource Include="$(NuGetPackageRoot)/system.security.cryptography.xml/$(RuntimeFrameworkVersion)\THIRD-PARTY-NOTICES.TXT" LogicalName="cryptography-notices.txt" />
+  </ItemGroup>
+</Project>
+
+

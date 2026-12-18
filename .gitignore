@@ -1,0 +1,15 @@
+bin/
+obj/
+dist/
+*.wgt
+*.exe
+*.har
+*.p12
+*.pfx
+*.key
+*.pem
+.env
+.env.*
+private-signers/
+__pycache__/
+.DS_Store

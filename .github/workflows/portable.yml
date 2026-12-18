@@ -1,0 +1,191 @@
+name: Build installers
+
+on:
+  workflow_dispatch:
+    inputs:
+      upload_preview:
+        description: Upload the tested archives to the matching prerelease
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  package:
+    name: Package ${{ matrix.rid }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: linux-x64
+            runner: ubuntu-24.04
+            native: Linux x86_64
+            guide: LINUX.md
+          - rid: linux-arm64
+            runner: ubuntu-24.04-arm
+            native: Linux aarch64
+            guide: LINUX.md
+          - rid: osx-x64
+            runner: macos-15-intel
+            native: Darwin x86_64
+            guide: MACOS.md
+          - rid: osx-arm64
+            runner: macos-15
+            native: Darwin arm64
+            guide: MACOS.md
+    env:
+      RID: ${{ matrix.rid }}
+      EXPECTED_NATIVE: ${{ matrix.native }}
+      PLATFORM_GUIDE: ${{ matrix.guide }}
+      BUNDLE: ForendorsTV-1.0.0-${{ matrix.rid }}
+      WIDGET: ForendorsTV-1.0.0-public.wgt
+      DOTNET_NOLOGO: '1'
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Set up the SDK pinned by the installer
+        uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          global-json-file: portable/global.json
+
+      - name: Verify native runner and release widget
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(uname -s) $(uname -m)" = "$EXPECTED_NATIVE"
+          gh release download v1.0.0 --repo "$GITHUB_REPOSITORY" \
+            --pattern "$WIDGET" --dir "$RUNNER_TEMP"
+          WIDGET_SHA256="$(tr -d '[:space:]' < release-widget.sha256 | tr '[:upper:]' '[:lower:]')"
+          cd "$RUNNER_TEMP"
+          printf '%s  %s\n' "$WIDGET_SHA256" "$WIDGET" | shasum -a 256 -c -
+
+      - name: Restore locked dependencies and publish
+        working-directory: portable
+        run: |
+          set -euo pipefail
+          widget_property="-p:WidgetPath=$RUNNER_TEMP/$WIDGET"
+          dotnet restore ForendorsTV.csproj --locked-mode "$widget_property"
+          dotnet publish ForendorsTV.csproj --no-restore -c Release -r "$RID" \
+            --self-contained true "$widget_property" -o "$RUNNER_TEMP/$BUNDLE"
+
+      - name: Assemble and test the unpacked distribution
+        run: |
+          set -euo pipefail
+          bundle_dir="$RUNNER_TEMP/$BUNDLE"
+          binary="$bundle_dir/forendors-tv"
+          chmod 755 "$binary"
+          cp "docs/$PLATFORM_GUIDE" "$bundle_dir/README.md"
+          cp "docs/${PLATFORM_GUIDE%.md}.cs.md" "$bundle_dir/README.cs.md"
+          cp portable/README.md "$bundle_dir/CLI.md"
+          mkdir -p "$bundle_dir/licenses"
+          "$binary" --licenses > "$bundle_dir/licenses/Installer.txt"
+          test -s "$bundle_dir/licenses/Installer.txt"
+          cp app/vendor/{Apache-2.0.txt,hls-LICENSE.txt} "$bundle_dir/licenses/"
+          mkdir -p dist
+          tar -czf "dist/$BUNDLE.tar.gz" -C "$RUNNER_TEMP" "$BUNDLE"
+          test_dir="$(mktemp -d)"
+          tar -xzf "dist/$BUNDLE.tar.gz" -C "$test_dir"
+          cd "$test_dir/$BUNDLE"
+          test -x ./forendors-tv
+          for lang in en cs; do
+            ./forendors-tv --lang "$lang" --help
+            ./forendors-tv --lang "$lang" --self-test
+          done
+          cd "$GITHUB_WORKSPACE/dist"
+          shasum -a 256 "$BUNDLE.tar.gz" > "$BUNDLE.tar.gz.sha256"
+          cat "$BUNDLE.tar.gz.sha256" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the tested archive and checksum
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: ${{ env.BUNDLE }}
+          path: |
+            dist/${{ env.BUNDLE }}.tar.gz
+            dist/${{ env.BUNDLE }}.tar.gz.sha256
+          if-no-files-found: error
+          compression-level: 0
+
+  windows:
+    name: Package Windows x64
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Install the pinned SDK
+        uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          global-json-file: setup-kit/src/global.json
+      - name: Build and test the Windows wizard in both languages
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $widget = "ForendorsTV-1.0.0-public.wgt"
+          gh release download v1.0.0 --repo $env:GITHUB_REPOSITORY --pattern $widget --dir $env:RUNNER_TEMP
+          if ($LASTEXITCODE) { exit 1 }
+          $path = Join-Path $env:RUNNER_TEMP $widget
+          if ((Get-FileHash $path).Hash -ne (Get-Content release-widget.sha256 -Raw).Trim()) { throw "Widget hash mismatch" }
+          ./setup-kit/Build.ps1 -Profile ./setup-kit/profiles/forendors/profile.json -WidgetPath $path -OutputDirectory dist
+          $exe = Get-Item dist/ForendorsTV-1.0.0-Setup.exe
+          $hash = (Get-FileHash $exe.FullName).Hash.ToLowerInvariant()
+          [IO.File]::WriteAllText($exe.FullName + '.sha256', "$hash  $($exe.Name)`n")
+      - name: Upload the tested Windows installer
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: ForendorsTV-1.0.0-win-x64
+          path: dist/*
+          if-no-files-found: error
+          compression-level: 0
+
+  upload:
+    name: Attach tested archives to prerelease
+    needs: [package, windows]
+    if: inputs.upload_preview
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      VERSION: 1.0.0
+    steps:
+      - name: Verify the release target and attach archives
+        run: |
+          set -euo pipefail
+          tag="v$VERSION"
+          test "$(gh api "repos/$GH_REPO/commits/$tag" --jq .sha)" = "$GITHUB_SHA"
+          test "$(gh release view "$tag" --json isPrerelease --jq .isPrerelease)" = true
+          gh run download "$GITHUB_RUN_ID" --dir artifacts --pattern "ForendorsTV-$VERSION-*"
+          for rid in linux-x64 linux-arm64 osx-x64 osx-arm64 win-x64; do
+            bundle="ForendorsTV-$VERSION-$rid"
+            archive="$bundle.tar.gz"
+            if [[ "$rid" == win-x64 ]]; then archive="ForendorsTV-$VERSION-Setup.exe"; fi
+            (
+              cd "artifacts/$bundle"
+              expected="$(sha256sum "$archive")"
+              test "$expected" = "$(cat "$archive.sha256")"
+              existing="$(gh release view "$tag" --json assets | jq -r --arg name "$archive" '.assets[] | select(.name == $name) | .digest')"
+              if [[ -n "$existing" ]]; then
+                test "$existing" = "sha256:${expected%% *}"
+              else
+                gh release upload "$tag" "$archive"
+              fi
+            )
+          done

@@ -1,0 +1,10 @@
+app.js
+catalog.js
+config.xml
+feeds.js
+icon.png
+index.html
+style.css
+vendor/Apache-2.0.txt
+vendor/hls-LICENSE.txt
+vendor/hls.min.js

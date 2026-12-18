@@ -1,0 +1,13 @@
+{
+  "displayName": "Forendors TV",
+  "slug": "ForendorsTV",
+  "version": "1.0.0",
+  "appId": "FeTvApp001.Player",
+  "packageId": "FeTvApp001",
+  "minTizen": "6.5",
+  "accent": "#64DEC3",
+  "completionText": "Spusťte Forendors TV a otevřete Účet pro přihlášení na oficiální stránce Forendors. Pro poslech v TV zvolte Moje podcasty → Přidat RSS a zadejte podcastový odkaz od svého tvůrce.",
+  "widgetSha256": "21D3FF1152E9BE11FDE51D49F20647B606694B4D24F28426F74C317BC77E7FBD",
+  "authorCertificateSha256": "9E8DB087C87B35D218AF256BB29606B30B6B0B48C8FBDCEAFC62B00C9DDF6AF5",
+  "completionTextEn": "Launch Forendors TV and open Account to sign in on the official Forendors page. For TV playback, choose My podcasts → Add RSS and enter the podcast link from your creator."
+}

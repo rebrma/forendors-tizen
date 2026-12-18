@@ -1,13 +1,13 @@
 {
   "displayName": "Forendors TV",
   "slug": "ForendorsTV",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "appId": "FeTvApp001.Player",
   "packageId": "FeTvApp001",
   "minTizen": "6.5",
   "accent": "#64DEC3",
-  "completionText": "Spusťte Forendors TV a otevřete Účet pro přihlášení na oficiální stránce Forendors. Pro poslech v TV zvolte Moje podcasty → Přidat RSS a zadejte podcastový odkaz od svého tvůrce.",
-  "widgetSha256": "6466B618C60062C4944F275433A3DC31837C0DE18A647E8CDDBE2A73B2039BB2",
+  "completionText": "Spusťte Forendors TV, otevřete Účet a zvolte přihlášení pro dálkový ovladač. Na oficiálním webu v Samsung Internet vyberte vlastní nastavení cookies. Pro poslech v TV zvolte Moje podcasty → Přidat RSS.",
+  "widgetSha256": "BC47190124D9B508D7FADE77BAFD2B46C1E310B2BB639669E0CAAE46A6016979",
   "authorCertificateSha256": "9E8DB087C87B35D218AF256BB29606B30B6B0B48C8FBDCEAFC62B00C9DDF6AF5",
-  "completionTextEn": "Launch Forendors TV and open Account to sign in on the official Forendors page. For TV playback, choose My podcasts → Add RSS and enter the podcast link from your creator."
+  "completionTextEn": "Launch Forendors TV, open Account and choose sign-in for the TV remote. Choose your cookie settings on the official website in Samsung Internet. To listen on the TV, open My podcasts → Add RSS."
 }

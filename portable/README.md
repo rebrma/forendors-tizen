@@ -1,4 +1,4 @@
-# Forendors TV 1.0.1 · Linux & macOS
+# Forendors TV 1.0.2 · Linux & macOS
 
 [Český návod](#česky)
 
@@ -32,9 +32,9 @@ Průvodce při spuštění nabídne výběr jazyka s výchozí volbou podle syst
 
 ## Build / Sestavení
 
-From the `portable/` directory, use the .NET SDK pinned in `global.json`. Download the public WGT from release 1.0.1. Set `WIDGET` to its absolute path and choose a runtime identifier for the target system.
+From the `portable/` directory, use the .NET SDK pinned in `global.json`. Download the public WGT from release 1.0.2. Set `WIDGET` to its absolute path and choose a runtime identifier for the target system.
 
-Z adresáře `portable/` použij .NET SDK z `global.json`. Stáhni veřejný WGT z vydání 1.0.1. Proměnnou `WIDGET` nastav na jeho úplnou cestu. Zvol RID podle systému a procesoru.
+Z adresáře `portable/` použij .NET SDK z `global.json`. Stáhni veřejný WGT z vydání 1.0.2. Proměnnou `WIDGET` nastav na jeho úplnou cestu. Zvol RID podle systému a procesoru.
 
 | System / Systém | RID |
 | --- | --- |
@@ -44,7 +44,7 @@ Z adresáře `portable/` použij .NET SDK z `global.json`. Stáhni veřejný WGT
 | macOS, Intel | `osx-x64` |
 
 ```sh
-WIDGET="/path/to/ForendorsTV-1.0.1-public.wgt"
+WIDGET="/path/to/ForendorsTV-1.0.2-public.wgt"
 RID="linux-x64"
 dotnet restore ForendorsTV.csproj --locked-mode -p:WidgetPath="$WIDGET"
 dotnet publish ForendorsTV.csproj -c Release -r "$RID" --self-contained true \

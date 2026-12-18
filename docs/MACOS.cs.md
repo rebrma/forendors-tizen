@@ -4,12 +4,12 @@ Instalátor používá **Terminál** a nainstaluje aplikaci na **Samsung TV s Ti
 
 ## 1. Stáhni správný soubor
 
-V menu ** → O tomto Macu** se podívej na položku **Čip** nebo **Procesor**. V části **Assets** [vydání Forendors TV 1.0.1](https://github.com/rebrma/forendors-tizen/releases/tag/v1.0.1) vyber odpovídající archiv.
+V menu ** → O tomto Macu** se podívej na položku **Čip** nebo **Procesor**. V části **Assets** [vydání Forendors TV 1.0.2](https://github.com/rebrma/forendors-tizen/releases/tag/v1.0.2) vyber odpovídající archiv.
 
 | Mac | Soubor |
 |---|---|
-| Čip Apple řady M | `ForendorsTV-1.0.1-osx-arm64.tar.gz` |
-| Procesor Intel | `ForendorsTV-1.0.1-osx-x64.tar.gz` |
+| Čip Apple řady M | `ForendorsTV-1.0.2-osx-arm64.tar.gz` |
+| Procesor Intel | `ForendorsTV-1.0.2-osx-x64.tar.gz` |
 
 ## 2. Připrav televizor
 

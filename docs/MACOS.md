@@ -4,7 +4,7 @@ This guide uses **Terminal** to install the included signed app on a Samsung TV 
 
 ## Choose a download
 
-Open **Apple menu → About This Mac**. In the [release assets](https://github.com/rebrma/forendors-tizen/releases/tag/v1.0.1), download **ForendorsTV-1.0.1-osx-arm64.tar.gz** for an Apple M-series chip, or **ForendorsTV-1.0.1-osx-x64.tar.gz** for an Intel processor.
+Open **Apple menu → About This Mac**. In the [release assets](https://github.com/rebrma/forendors-tizen/releases/tag/v1.0.2), download **ForendorsTV-1.0.2-osx-arm64.tar.gz** for an Apple M-series chip, or **ForendorsTV-1.0.2-osx-x64.tar.gz** for an Intel processor.
 
 ## Prepare the TV
 

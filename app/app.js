@@ -4,6 +4,7 @@ const $=id=>document.getElementById(id);
 let lang=FE.read('language',(navigator.language||'cs').startsWith('cs')?'cs':'en');
 if(lang!=='cs'&&lang!=='en')lang='cs';
 const tr=(cs,en)=>lang==='cs'?cs:en;
+let webMode=FE.read('webMode','browser')==='app'?'app':'browser';
 const labels=()=>({home:tr('Domů','Home'),library:tr('Moje podcasty','My podcasts'),search:tr('Hledat','Search'),account:tr('Účet','Account')});
 const views=[{type:'home'}];
 let token=0,playing=null,hls=null,playToken=0,lastSaved=0,hideTimer=0,pendingStart=0,started=false;
@@ -17,8 +18,15 @@ function picture(url,cls){
   const n=node('img','',cls);n.loading='lazy';n.decoding='async';n.alt='';n.referrerPolicy='no-referrer';
   n.onerror=()=>{n.hidden=true;};n.src=url;return n;
 }
+function signIn(mode){
+  webMode=mode;
+  FE.save('webMode',mode);
+  web(FE.base+'/prihlaseni');
+}
 function web(url){
-  const href=FE.official(url);if(href)window.location.assign(href);
+  const href=FE.official(url);if(!href)return;
+  if(webMode==='browser')externalWeb(href);
+  else window.location.assign(href);
 }
 function externalWeb(url){
   const href=FE.official(url);if(!href)return;
@@ -155,9 +163,10 @@ async function render(){
         status(failed.length?tr('Některé kanály se nepodařilo načíst.','Some feeds could not be loaded.'):'');
       }else{$('content').appendChild(node('p',tr('Vyber příspěvky, tvůrce nebo epizody v podcastech na této TV.','Choose posts, creators, or episodes from podcasts on this TV.')));view.focus='input';}
     }else if(view.type==='account'){
-      $('content').appendChild(node('p',tr('Přihlášení otevře oficiální web v okně aplikace. K přehrávači se vrátíš tlačítkem Zpět nebo opětovným spuštěním Forendors TV z Apps. Pro nativní poslech předplatného zvlášť přidej osobní RSS odkaz.','Sign in on the official website inside the app. Press Back to return to the player, or reopen Forendors TV from Apps. Add the creator’s personal RSS link separately for subscriber audio in the native player.')));
-      button($('actions'),tr('Přihlásit se v aplikaci','Sign in within the app'),()=>web(FE.base+'/prihlaseni'),'login');
-      button($('actions'),tr('Přihlášení v prohlížeči ↗','Sign in using the TV browser ↗'),()=>externalWeb(FE.base+'/prihlaseni'),'browser-login');
+      $('content').appendChild(node('p',tr('S dálkovým ovladačem zvol Samsung Internet. Šipkami přesuň kurzor na svou volbu cookies a potvrď středním tlačítkem. Pokud šipky přeskakují mezi odkazy, hledej v nabídce prohlížeče režim ukazatele.','With the remote, choose Samsung Internet. Move the pointer to your cookie choice with the arrows and press the centre button. If the arrows jump between links, look for pointer browsing in the browser menu.')));
+      $('content').appendChild(node('p',tr('Zvoleným způsobem se budou otevírat i profily a předplacené příspěvky. K přehrávači se vrátíš přes Apps → Forendors TV. Pro poslech přes RSS přidej odkaz svého tvůrce.','Profiles and subscriber posts will open the same way. To return to the player, open Apps → Forendors TV. For RSS playback, add your creator’s feed link.')));
+      button($('actions'),tr('Samsung Internet · ovladač ↗','Samsung Internet · remote ↗'),()=>signIn('browser'),'browser-login');
+      button($('actions'),tr('Přihlášení v aplikaci · myš nebo klávesnice','In-app sign-in · mouse or keyboard'),()=>signIn('app'),'login');
       button($('actions'),tr('Přidat RSS','Add RSS'),()=>go({type:'add'}),'add');
       button($('actions'),tr('Nápověda Forendors ↗','Forendors help ↗'),()=>web(FE.base+'/faq'),'help');
     }else if(view.type==='detail'){
@@ -168,7 +177,7 @@ async function render(){
       const controls=node('div','','controls');const playable=!!post.clip || (post.variants && post.variants.length);if(playable)button(controls,pos?tr('Pokračovat od ','Resume at ')+time(pos.seconds):tr('Přehrát','Play'),()=>startPlayer(post,pos?pos.seconds:0),'play');
       if(pos && playable)button(controls,tr('Od začátku','From the start'),()=>startPlayer(post,0),'restart');
       if(post.web)button(controls,tr('Otevřít na Forendors ↗','Open on Forendors ↗'),()=>web(post.web),'web');
-      if(!playable && post.web)button(controls,tr('Externí prohlížeč ↗','External TV browser ↗'),()=>externalWeb(post.web),'external');
+      if(!playable && post.web && webMode==='app')button(controls,tr('Externí prohlížeč ↗','External TV browser ↗'),()=>externalWeb(post.web),'external');
       side.appendChild(controls);body.appendChild(side);$('content').appendChild(body);if(!view.focus)view.focus=playable?'play':'web';
     }
   }catch(_){

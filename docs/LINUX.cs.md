@@ -4,12 +4,12 @@ Pomocí terminálu nainstaluješ aplikaci z počítače na **Samsung TV s Tizene
 
 ## 1. Vyber balíček
 
-V terminálu spusť `uname -m`. Podle výsledku stáhni příslušný soubor v části **Assets** [vydání Forendors TV 1.0.1](https://github.com/rebrma/forendors-tizen/releases/tag/v1.0.1).
+V terminálu spusť `uname -m`. Podle výsledku stáhni příslušný soubor v části **Assets** [vydání Forendors TV 1.0.2](https://github.com/rebrma/forendors-tizen/releases/tag/v1.0.2).
 
 | Výsledek | Soubor |
 |---|---|
-| `x86_64` (Intel nebo AMD) | `ForendorsTV-1.0.1-linux-x64.tar.gz` |
-| `aarch64` nebo `arm64` (64bitový ARM) | `ForendorsTV-1.0.1-linux-arm64.tar.gz` |
+| `x86_64` (Intel nebo AMD) | `ForendorsTV-1.0.2-linux-x64.tar.gz` |
+| `aarch64` nebo `arm64` (64bitový ARM) | `ForendorsTV-1.0.2-linux-arm64.tar.gz` |
 
 ## 2. Připrav televizor
 
@@ -23,8 +23,8 @@ Otevři terminál ve složce se staženým archivem. Vlož tento blok. Pokud už
 
 ```sh
 case "$(uname -m)" in
-  x86_64) balicek=ForendorsTV-1.0.1-linux-x64 ;;
-  aarch64|arm64) balicek=ForendorsTV-1.0.1-linux-arm64 ;;
+  x86_64) balicek=ForendorsTV-1.0.2-linux-x64 ;;
+  aarch64|arm64) balicek=ForendorsTV-1.0.2-linux-arm64 ;;
 esac
 tar -xzf "$balicek.tar.gz" && cd "$balicek" && ./forendors-tv
 ```
